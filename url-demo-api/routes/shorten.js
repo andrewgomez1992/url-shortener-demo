@@ -23,7 +23,15 @@ const shortenRouter = (shortener) => {
       });
       res.json({ shortUrl });
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      // Bad input from the client is a 400, a taken alias is a 409.
+      const msg = err.message || "";
+      if (/already in use/i.test(msg)) {
+        return res.status(409).json({ error: msg });
+      }
+      if (/^Invalid (URL|alias|expiresIn)/i.test(msg)) {
+        return res.status(400).json({ error: msg });
+      }
+      res.status(500).json({ error: msg });
     }
   });
 
